@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParkControl Pro ERP</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>.tab{display:none}.tab.on{display:block}</style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 font-sans flex flex-col">
+<div id="toast"></div>
+
+<header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+ <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+  <div class="flex items-center gap-3">
+   <div class="bg-indigo-600 p-2 rounded-xl text-xl">🏢</div>
+   <div><h1 class="text-lg fonVAGAS OCUPADAS
+
+7 (29%)
+
+CLIENTES MENSAL/ANUAL
+
+3
+
+t-bold flex items-center gap-2">ParkControl <span class="text-xs bg-indigo-500/30 text-indigo-200 px-2 py-0.5 rounded-full border border-indigo-400/30">Pro ERP</span></h1>
+   <p class="text-xs text-slate-400">Sistema Integrado: Front-end + Regras + Banco de Dados</p></div>
+  </div>
+  <nav id="nav" class="flex items-center gap-1 overflow-x-auto"></nav>
+ </div>
+</header>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+ <div id="kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
+
+ <!-- PÁTIO -->
+ <section id="tab-patio" class="tab on"><div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-4"><div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+   <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100"><div class="p-2 bg-indigo-100 rounded-lg">⬇️</div>
+    <div><h2 class="font-bold">Registrar Entrada</h2><p class="text-xs text-slate-500">Controle automático de placas e vagas</p></div></div>
+   <form id="f-entrada" class="space-y-4">
+    <div><label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Placa do Veículo *</label>
+     <input id="e-placa" required maxlength="7" placeholder="ABC1D23" class="w-full px-3.5 py-2.5 text-lg font-mono font-bold tracking-widest uppercase bg-slate-50 border-2 border-slate-300 rounded-xl focus:border-indigo-600 focus:bg-white outline-none">
+     <div id="e-alerta"></div></div>
+    <div class="grid grid-cols-2 gap-3">
+     <div><label class="lb">Tipo Veículo</label><select id="e-tipo" class="in"><option value="Carro">Carro</option><option value="Moto">Moto</option><option value="Utilitario">Utilitário</option></select></div>
+     <div><label class="lb">Tamanho / Porte</label><select id="e-porte" class="in"><option value="Pequeno">Pequeno</option><option value="Medio" selected>Médio</option><option value="Grande">Grande (+15%)</option></select></div></div>
+    <div><label class="lb">Marca / Modelo</label><input id="e-modelo" placeholder="Ex: VW Gol, Honda Civic, Onix..." class="in"></div>
+    <div class="grid grid-cols-2 gap-3">
+     <div><label class="lb">Cor</label><input id="e-cor" placeholder="Ex: Prata" class="in"></div>
+     <div><label class="lb">Ano</label><input id="e-ano" type="number" min="1970" max="2027" class="in"></div></div>
+    <div class="pt-2 border-t border-slate-100"><label class="lb">Tipo de Vaga</label>
+     <div id="e-tipos" class="grid grid-cols-2 gap-2 mb-3"></div>
+     <label class="lb">Vaga Específica (<span id="e-qtd">0</span> livres)</label><select id="e-vaga" class="in"></select></div>
+    <button class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm">⬇️ Confirmar Entrada &amp; Gerar Ticket</button>
+   </form></div></div>
+  <div class="lg:col-span-8"><div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+    <div><h2 class="font-bold text-lg">Mapa Visual do Pátio</h2><p class="text-xs text-slate-500">Clique em uma <b>vaga ocupada</b> para calcular tarifa e registrar saída</p></div>
+    <div id="filtros" class="flex flex-wrap gap-1.5"></div></div>
+   <div class="flex flex-wrap gap-4 text-xs text-slate-600 mb-5 bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+    <span><i class="inline-block w-3 h-3 rounded-full bg-emerald-500"></i> Livre</span><span><i class="inline-block w-3 h-3 rounded-full bg-rose-500"></i> Ocupada (Clique p/ Saída)</span><span>♿ Preferencial</span><span>⚡ Eletroposto</span><span>🏍️ Moto</span></div>
+   <div id="mapa" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+  </div></div></div></section>
+
+ <!-- CLIENTES -->
+ <section id="tab-clientes" class="tab"><div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 h-fit">
+   <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100"><div class="p-2 bg-indigo-100 rounded-lg">➕</div>
+    <div><h2 class="font-bold">Novo Cliente &amp; Veículo</h2><p class="text-xs text-slate-500">Cadastre contratos mensais, anuais ou avulsos</p></div></div>
+   <form id="f-cliente" class="space-y-3.5">
+    <div><label class="lb">Nome Completo *</label><input id="c-nome" required placeholder="Ex: Ana Paula Oliveira" class="in"></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="lb">CPF / CNPJ *</label><input id="c-cpf" required placeholder="000.000.000-00" class="in"></div>
+     <div><label class="lb">Telefone</label><input id="c-tel" placeholder="(41) 99999-9999" class="in"></div></div>
+    <div class="grid grid-cols-2 gap-3">
+     <div><label class="lb">Modalidade Plano</label><select id="c-plano" class="in"><option value="Mensal">Mensalista</option><option value="Anual">Anualista</option><option value="Avulso">Avulso Cadastrado</option></select></div>
+     <div><label class="lb">Situação Financeira</label><select id="c-status" class="in"><option value="Ativo">Ativo (Em dia)</option><option value="Inadimplente">Inadimplente</option></select></div></div>
+    <div class="pt-3 border-t border-slate-100"><p class="text-xs font-bold uppercase text-indigo-600 mb-2">Dados do Veículo Vinculado</p>
+     <div class="grid grid-cols-2 gap-3"><div><label class="lb">Placa *</label><input id="c-placa" required maxlength="7" placeholder="BRA2E19" class="in font-mono font-bold uppercase"></div>
+      <div><label class="lb">Tipo</label><select id="c-tipo" class="in"><option value="Carro">Carro</option><option value="Moto">Moto</option><option value="Utilitario">Utilitário</option></select></div></div>
+     <div class="mt-3"><label class="lb">Marca / Modelo</label><input id="c-modelo" placeholder="Ex: Jeep Renegade Longitude" class="in"></div>
+     <div class="grid grid-cols-3 gap-2 mt-3"><div><label class="lb">Cor</label><input id="c-cor" placeholder="Branco" class="in"></div>
+      <div><label class="lb">Ano</label><input id="c-ano" type="number" class="in"></div>
+      <div><label class="lb">Porte</label><select id="c-porte" class="in"><option value="Pequeno">Pequeno</option><option value="Medio" selected>Médio</option><option value="Grande">Grande</option></select></div></div></div>
+    <button class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl mt-2">Salvar Cliente e Vincular Veículo</button>
+   </form></div>
+  <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+    <div><h2 class="font-bold text-lg">Clientes &amp; Contratos Ativos</h2><p class="text-xs text-slate-500">Clique no badge de status para alternar entre Ativo e Inadimplente</p></div>
+    <input id="busca" placeholder="🔍 Buscar nome, CPF ou placa..." class="px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:border-indigo-600 w-full sm:w-64"></div>
+   <div id="lista-cli" class="space-y-3"></div></div></div></section>
+
+ <!-- TARIFAS -->
+ <section id="tab-tarifas" class="tab"><div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+  <div class="pb-4 mb-6 border-b border-slate-100"><h2 class="font-bold text-lg">Configuração de Tarifário e Planos</h2><p class="text-xs text-slate-500">As alterações refletem imediatamente nos cálculos de saída do pátio</p></div>
+  <div id="lista-tar" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div></div></section>
+
+ <!-- RELATÓRIOS -->
+ <section id="tab-relatorios" class="tab"><div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-6 border-b border-slate-100">
+   <div><h2 class="font-bold text-lg">Relatório Geral de Movimentações</h2><p class="text-xs text-slate-500">Histórico completo de entradas, saídas, tickets e faturamento</p></div>
+   <button id="btn-csv" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl w-fit">⬇️ Exportar CSV (Excel)</button></div>
+  <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="border-b border-slate-200 text-xs font-bold uppercase text-slate-500 bg-slate-50">
+   <th class="py-3 px-4">Ticket</th><th class="py-3 px-4">Placa / Veículo</th><th class="py-3 px-4">Vaga</th><th class="py-3 px-4">Entrada</th><th class="py-3 px-4">Saída</th><th class="py-3 px-4">Pagamento</th><th class="py-3 px-4 text-right">Valor</th></tr></thead>
+   <tbody id="rel" class="divide-y divide-slate-100 text-sm"></tbody></table></div></div></section>
+
+ <!-- DATABASE -->
+ <section id="tab-database" class="tab"><div class="bg-slate-900 text-slate-100 rounded-2xl shadow-lg border border-slate-800 p-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800">
+   <div><h2 class="font-bold text-white text-lg">🗄️ Inspetor de Tabelas do Banco de Dados</h2><p class="text-xs text-slate-400">Registros persistidos em tempo real conforme você usa o sistema</p></div>
+   <div id="db-tabs" class="flex flex-wrap gap-1.5"></div></div>
+  <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 overflow-auto max-h-[500px]"><pre id="db-json" class="text-xs font-mono text-emerald-400 leading-relaxed"></pre></div></div></section>
+</main>
+
+<div id="modal"></div>
+
+<style>.lb{display:block;font-size:.75rem;font-weight:600;color:#475569;margin-bottom:.25rem}
+.in{width:100%;padding:.5rem .75rem;font-size:.875rem;background:#fff;border:1px solid #cbd5e1;border-radius:.75rem;outline:none}.in:focus{border-color:#4f46e5}</style>
+
+<script>
+// ================= DADOS INICIAIS =================
+const hAtras=(h,m=0)=>new Date(Date.now()-(h*60+m)*60000).toISOString();
+const SEED=()=>{
+ const vagas=[];let id=1;
+ [['A',12,'Setor A - Geral','Normal',[0,2,5,8]],['P',4,'Setor P - Preferencial','Preferencial',[1]],['E',2,'Setor E - Eletroposto','Eletrico',[0]],['M',6,'Setor M - Motocicletas','Moto',[0]]]
+  .forEach(([l,n,setor,tipo,oc])=>{for(let i=0;i<n;i++)vagas.push({id_vaga:id++,codigo_vaga:l+String(i+1).padStart(2,'0'),setor,tipo_vaga:tipo,status:oc.includes(i)?'Ocupada':'Livre'})});
+ const T=(i,t,a,b,c,d,e,f)=>({id_preco:i,tipo_veiculo:t,tolerancia_minutos:a,valor_primeira_hora:b,valor_fracao_15min:c,valor_diaria_teto:d,valor_mensal:e,valor_anual:f});
+ const C=(i,n,cpf,tel,p,s,d)=>({id_cliente:i,nome:n,cpf,telefone:tel,plano:p,status_contrato:s,data_cadastro:d});
+ const V=(i,c,pl,m,cor,ano,porte,tipo)=>({id_veiculo:i,id_cliente:c,placa:pl,marca_modelo:m,cor,ano,porte,tipo});
+ const M=(i,v,vg,ent,sai,val,pg)=>({id_movimentacao:i,ticket_codigo:'TK-2026-'+String(i).padStart(4,'0'),id_veiculo:v,id_vaga:vg,data_hora_entrada:ent,data_hora_saida:sai,valor_cobrado:val,forma_pagamento:pg,status:sai?'Encerrada':'Aberta'});
+ return{
+  vagas,
+  tarifas:[T(1,'Carro',15,12,3.5,45,280,2900),T(2,'Moto',15,6,2,22,140,1450),T(3,'Utilitario',15,16,4.5,60,360,3800)],
+  clientes:[C(1,'Carlos Eduardo Mendes','123.456.789-00','(41) 99876-5432','Mensal','Ativo','2026-01-15'),C(2,'Mariana Silva Costa','987.654.321-11','(41) 99123-4567','Anual','Ativo','2025-11-10'),C(3,'Roberto Almeida Santos','456.789.123-22','(41) 98888-7777','Mensal','Inadimplente','2026-02-01')],
+  veiculos:[V(1,1,'ABC1D23','Toyota Corolla XEi','Prata',2023,'Medio','Carro'),V(2,2,'XYZ9K88','BYD Dolphin Plus','Branco',2025,'Medio','Carro'),V(3,3,'DEF4G56','Fiat Toro Volcano','Preto',2022,'Grande','Utilitario'),V(4,null,'GHI7J89','Hyundai HB20','Vermelho',2021,'Pequeno','Carro'),V(5,null,'JKL2M34','Honda Civic Touring','Cinza',2020,'Medio','Carro'),V(6,null,'MNO5P67','Honda CB 500F','Azul',2024,'Pequeno','Moto'),V(7,null,'QRS8T90','Jeep Compass Limited','Branco',2023,'Grande','Carro')],
+  movimentacoes:[M(101,1,1,hAtras(2,15),null,0,null),M(102,4,3,hAtras(1,35),null,0,null),M(103,5,6,hAtras(0,10),null,0,null),M(104,3,9,hAtras(3,10),null,0,null),M(105,7,14,hAtras(4,45),null,0,null),M(106,2,17,hAtras(1,20),null,0,null),M(107,6,19,hAtras(2,5),null,0,null),
+   M(98,4,2,hAtras(6),hAtras(4,15),22.5,'PIX'),M(99,5,4,hAtras(5,30),hAtras(4,40),12,'Cartao_Credito'),M(100,6,20,hAtras(4),hAtras(2,30),10,'Dinheiro')]
+ };
+};
+const KEYS=['clientes','veiculos','vagas','tarifas','movimentacoes'];
+let DB={};
+function load(){const s=SEED();KEYS.forEach(k=>{try{const v=localStorage.getItem('park_db_'+k);DB[k]=v?JSON.parse(v):s[k]}catch(e){DB[k]=s[k]}})}
+function save(){KEYS.forEach(k=>{try{localStorage.setItem('park_db_'+k,JSON.stringify(DB[k]))}catch(e){}})}
+
+// ================= MOTOR DE TARIFA =================
+function calcular(entISO,saiISO,veic,cli,tarifas){
+ const t=tarifas.find(x=>x.tipo_veiculo===veic.tipo)||tarifas[0];
+ const min=Math.floor(Math.max(0,new Date(saiISO)-new Date(entISO))/60000);
+ const tempo=`${String(Math.floor(min/60)).padStart(2,'0')}h ${String(min%60).padStart(2,'0')}m`;
+ if(cli&&['Mensal','Anual'].includes(cli.plano)&&cli.status_contrato==='Ativo')
+  return{min,tempo,valor:0,regra:`Isento (${cli.plano} Ativo)`,isento:true,det:`Contrato ${cli.plano} em dia. Liberação sem cobrança avulsa.`};
+ if(min<=t.tolerancia_minutos)
+  return{min,tempo,valor:0,regra:`Tolerância (${t.tolerancia_minutos} min)`,isento:true,det:`Permanência dentro do período de carência de ${t.tolerancia_minutos} minutos.`};
+ let v=+t.valor_primeira_hora,fr=0;
+ if(min>60){fr=Math.ceil((min-60)/15);v+=fr*t.valor_fracao_15min}
+ let ac=0;if(veic.tipo==='Carro'&&veic.porte==='Grande'){ac=v*.15;v+=ac}
+ const teto=(Math.floor(min/1440)+1)*t.valor_diaria_teto;let hit=false;
+ if(v>teto){v=teto;hit=true}
+ v=+v.toFixed(2);
+ let d=`1ª hora (R$ ${(+t.valor_primeira_hora).toFixed(2)})`;
+ if(fr)d+=` + ${fr}x fração 15min (R$ ${(fr*t.valor_fracao_15min).toFixed(2)})`;
+ if(ac)d+=' + 15% Porte Grande';
+ if(hit)d=`Teto Diária aplicado (limite máximo de 24h por R$ ${(+t.valor_diaria_teto).toFixed(2)})`;
+ if(cli&&cli.status_contrato==='Inadimplente')d+=` [Aviso: Contrato ${cli.plano} Inadimplente - cobrado como avulso]`;
+ return{min,tempo,valor:v,regra:hit?'Teto Diária':'Rotativo (Hora/Fração)',isento:false,det:d};
+}
+
+// ================= HELPERS =================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>'R$ '+Number(n||0).toFixed(2).replace('.',',');
+const hh=iso=>new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const dh=iso=>new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const placa=p=>p.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);
+const nextId=(arr,k)=>arr.length?Math.max(...arr.map(x=>x[k]))+1:1;
+let tt;function toast(m,type='success'){const c={error:'bg-red-600 border-red-700',info:'bg-slate-800 border-slate-700',success:'bg-emerald-600 border-emerald-700'}[type];
+ $('toast').innerHTML=`<div class="fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-xl shadow-lg border text-sm font-medium text-white ${c}">${esc(m)}</div>`;
+ clearTimeout(tt);tt=setTimeout(()=>$('toast').innerHTML='',4000)}
+const S={tab:'patio',filtro:'Todos',tipoVaga:'Normal',db:'movimentacoes',editTar:null,co:null};
+const vagaOf=id=>DB.vagas.find(v=>v.id_vaga===id), veicOf=id=>DB.veiculos.find(v=>v.id_veiculo===id), cliOf=id=>id?DB.clientes.find(c=>c.id_cliente===id):null;
+const movAberta=idVaga=>DB.movimentacoes.find(m=>m.id_vaga===idVaga&&m.status==='Aberta');
+
+// ================= RENDER =================
+function renderNav(){
+ const tabs=[['patio','🚗 Operação & Pátio'],['clientes','👥 Clientes & Veículos'],['tarifas','💲 Tabela de Preços'],['relatorios','📄 Relatórios'],['database','🗄️ Banco de Dados']];
+ $('nav').innerHTML=tabs.map(([id,l])=>`<button data-tab="${id}" class="px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${S.tab===id?'bg-indigo-600 text-white':'text-slate-300 hover:text-white hover:bg-slate-800'}">${l}</button>`).join('')+
+ `<button id="btn-reset" class="ml-2 px-3 py-2 text-xs font-medium text-slate-400 hover:text-white bg-slate-800/80 rounded-lg border border-slate-700 whitespace-nowrap">🔄 Resetar BD</button>`;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+S.tab));
+}
+function renderKpis(){
+ const tot=DB.vagas.length,oc=DB.vagas.filter(v=>v.status==='Ocupada').length;
+ const fat=DB.movimentacoes.filter(m=>m.status==='Encerrada').reduce((a,m)=>a+Number(m.valor_cobrado||0),0);
+ const k=(l,v,cor,bg,ic)=>`<div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between"><div><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">${l}</p><p class="text-2xl font-bold ${cor} mt-1">${v}</p></div><div class="p-3 ${bg} rounded-xl text-xl">${ic}</div></div>`;
+ $('kpis').innerHTML=k('Vagas Livres',`${tot-oc} <span class="text-sm font-normal text-slate-400">/ ${tot}</span>`,'text-emerald-600','bg-emerald-50','✅')+
+  k('Vagas Ocupadas',`${oc} <span class="text-sm font-normal text-slate-400">(${Math.round(oc/tot*100)}%)</span>`,'text-rose-600','bg-rose-50','🚘')+
+  k('Clientes Mensal/Anual',DB.clientes.length,'text-indigo-600','bg-indigo-50','🛡️')+k('Faturamento Caixa',brl(fat),'text-slate-800','bg-amber-50','📈');
+}
+const ICO={Normal:'🚗',Preferencial:'♿',Eletrico:'⚡',Moto:'🏍️'};
+function renderMapa(){
+ $('filtros').innerHTML=['Todos','Normal','Preferencial','Eletrico','Moto'].map(t=>`<button data-filtro="${t}" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${S.filtro===t?'bg-slate-800 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${t==='Eletrico'?'Elétrico':t}</button>`).join('');
+ $('mapa').innerHTML=DB.vagas.filter(v=>S.filtro==='Todos'||v.tipo_vaga===S.filtro).map(v=>{
+  const oc=v.status==='Ocupada',mov=oc?movAberta(v.id_vaga):null,ve=mov?veicOf(mov.id_veiculo):null,cl=ve?cliOf(ve.id_cliente):null;
+  const cls=oc?'bg-rose-50/70 border-rose-300 hover:border-rose-500 hover:shadow-md':v.tipo_vaga==='Preferencial'?'bg-blue-50/40 border-blue-200 hover:border-blue-400':v.tipo_vaga==='Eletrico'?'bg-amber-50/40 border-amber-200 hover:border-amber-400':'bg-emerald-50/40 border-emerald-200 hover:border-emerald-400';
+  const corpo=oc&&ve?`<div class="mt-2"><div class="inline-block px-2 py-0.5 bg-slate-900 text-white font-mono text-xs font-bold rounded tracking-wider">${esc(ve.placa)}</div>
+   <p class="text-xs font-medium text-slate-700 truncate mt-1">${esc(ve.marca_modelo)}</p>
+   <div class="flex items-center justify-between mt-1.5 pt-1.5 border-t border-rose-200/60 text-[11px] text-slate-500"><span>🕒 ${hh(mov.data_hora_entrada)}</span>${cl?`<span class="px-1.5 bg-indigo-100 text-indigo-700 rounded font-semibold">${esc(cl.plano)}</span>`:''}</div></div>`
+   :`<div class="mt-3"><span class="text-xs font-semibold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">Livre</span><p class="text-[11px] text-slate-400 mt-1">${v.tipo_vaga}</p></div>`;
+  return`<button data-vaga="${v.id_vaga}" class="text-left p-3.5 rounded-xl border-2 transition-all flex flex-col justify-between min-h-[118px] ${cls}"><div class="flex items-center justify-between w-full"><span class="font-mono font-bold text-sm">${v.codigo_vaga}</span><span>${ICO[v.tipo_vaga]}</span></div>${corpo}</button>`}).join('');
+}
+function renderEntradaForm(idSel=''){
+ $('e-tipos').innerHTML=['Normal','Preferencial','Eletrico','Moto'].map(t=>`<button type="button" data-tv="${t}" class="py-2 px-3 rounded-xl text-xs font-semibold border transition ${S.tipoVaga===t?'bg-indigo-600 text-white border-indigo-600':'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${t==='Eletrico'?'Elétrico':t}</button>`).join('');
+ const livres=DB.vagas.filter(v=>v.status==='Livre'&&v.tipo_vaga===S.tipoVaga);
+ $('e-qtd').textContent=livres.length;
+ $('e-vaga').innerHTML='<option value="">Alocação Automática (1ª livre)</option>'+livres.map(v=>`<option value="${v.id_vaga}">${v.codigo_vaga} - ${esc(v.setor)}</option>`).join('');
+ $('e-vaga').value=String(idSel||(livres[0]?livres[0].id_vaga:''));
+}
+function setTipoVaga(t,idSel){S.tipoVaga=t;renderEntradaForm(idSel)}
+function renderAlerta(){
+ const p=$('e-placa').value,box=$('e-alerta');box.innerHTML='';
+ if(p.length<7)return;const v=DB.veiculos.find(x=>x.placa===p);if(!v)return;
+ const c=cliOf(v.id_cliente),cls=c?(c.status_contrato==='Ativo'?'bg-emerald-50 border-emerald-200 text-emerald-800':'bg-amber-50 border-amber-200 text-amber-800'):'bg-blue-50 border-blue-200 text-blue-800';
+ box.innerHTML=`<div class="mt-2 p-2.5 rounded-lg text-xs border ${cls}"><p class="font-bold">ℹ️ Veículo encontrado no Banco de Dados!</p>${c?`<p>Cliente: <b>${esc(c.nome)}</b> • Plano <b>${esc(c.plano)}</b> (${esc(c.status_contrato)})</p>`:'<p>Histórico avulso reconhecido. Dados preenchidos automaticamente.</p>'}</div>`;
+}
+function renderClientes(){
+ const q=$('busca').value.toLowerCase();
+ $('lista-cli').innerHTML=DB.clientes.filter(c=>{const vs=DB.veiculos.filter(v=>v.id_cliente===c.id_cliente);return c.nome.toLowerCase().includes(q)||c.cpf.includes(q)||vs.some(v=>v.placa.toLowerCase().includes(q))})
+ .map(c=>`<div class="p-4 rounded-xl border border-slate-200 hover:border-indigo-300 bg-slate-50/50"><div class="flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-bold">${esc(c.nome)}</h3><p class="text-xs text-slate-500">CPF: ${esc(c.cpf)} • Tel: ${esc(c.telefone)}</p></div>
+  <div class="flex items-center gap-2"><span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded-lg">Plano ${esc(c.plano)}</span>
+  <button data-toggle="${c.id_cliente}" title="Alternar status financeiro" class="px-2.5 py-1 text-xs font-bold rounded-lg ${c.status_contrato==='Ativo'?'bg-emerald-100 text-emerald-800 hover:bg-emerald-200':'bg-rose-100 text-rose-800 hover:bg-rose-200'}">${esc(c.status_contrato)}</button></div></div>
+  <div class="mt-3 pt-3 border-t border-slate-200/70 flex flex-wrap gap-2">${DB.veiculos.filter(v=>v.id_cliente===c.id_cliente).map(v=>`<div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs"><span class="font-mono font-bold bg-slate-900 text-white px-1.5 py-0.5 rounded">${esc(v.placa)}</span><span class="font-medium text-slate-700">${esc(v.marca_modelo)}</span><span class="text-slate-400">(${esc(v.cor)}, ${esc(v.ano)} • ${esc(v.porte)})</span></div>`).join('')}</div></div>`).join('')||'<p class="text-sm text-slate-500">Nenhum cliente encontrado.</p>';
+}
+const CAMPOS=[['tolerancia_minutos','Tolerância (min):',v=>v+' min',1],['valor_primeira_hora','1ª Hora Cheia:',v=>'R$ '+v.toFixed(2),.5],['valor_fracao_15min','Fração (15 min):',v=>'R$ '+v.toFixed(2),.5],['valor_diaria_teto','Teto Diária (24h):',v=>'R$ '+v.toFixed(2),1],['valor_mensal','Plano Mensal:',v=>'R$ '+v.toFixed(2)+'/mês',5],['valor_anual','Plano Anual:',v=>'R$ '+v.toFixed(2)+'/ano',10]];
+function renderTarifas(){
+ $('lista-tar').innerHTML=DB.tarifas.map(t=>{const ed=S.editTar===t.id_preco;
+  return`<div data-tar="${t.id_preco}" class="rounded-2xl border-2 border-slate-200 p-5 bg-slate-50/40"><div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200"><h3 class="font-bold text-lg">${{Carro:'🚗',Moto:'🏍️',Utilitario:'🚚'}[t.tipo_veiculo]} ${t.tipo_veiculo}</h3>
+  ${ed?'<button data-acao="salvar" class="px-2.5 py-1 bg-emerald-600 text-white text-xs font-bold rounded-lg">💾 Salvar</button>':'<button data-acao="editar" class="p-1.5 hover:bg-indigo-50 rounded-lg">✏️</button>'}</div>
+  <div class="space-y-3 text-sm">${CAMPOS.map(([k,l,f,st],i)=>`<div class="flex justify-between items-center ${i===4?'pt-3 border-t border-slate-200':''}"><span class="text-slate-600">${l}</span>${ed?`<input type="number" step="${st}" min="0" data-k="${k}" value="${t[k]}" class="w-24 px-2 py-1 border rounded text-right font-bold">`:`<b class="${i>=4?'text-emerald-700':i===3?'text-indigo-600':''}">${f(+t[k])}</b>`}</div>`).join('')}</div></div>`}).join('');
+}
+function renderRelatorio(){
+ $('rel').innerHTML=DB.movimentacoes.map(m=>{const ve=veicOf(m.id_veiculo),vg=vagaOf(m.id_vaga);
+  return`<tr class="hover:bg-slate-50/80"><td class="py-3 px-4 font-mono text-xs font-semibold text-slate-600">${m.ticket_codigo}</td><td class="py-3 px-4"><span class="font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded text-xs mr-2">${esc(ve?.placa)}</span><span class="font-medium text-slate-700">${esc(ve?.marca_modelo)}</span></td>
+  <td class="py-3 px-4 font-mono font-bold text-slate-700">${vg?.codigo_vaga||''}</td><td class="py-3 px-4 text-xs text-slate-600">${dh(m.data_hora_entrada)}</td>
+  <td class="py-3 px-4 text-xs">${m.data_hora_saida?dh(m.data_hora_saida):'<span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[11px]">No Pátio</span>'}</td>
+  <td class="py-3 px-4 text-xs text-slate-600">${m.forma_pagamento||'-'}</td><td class="py-3 px-4 text-right font-bold">${m.status==='Encerrada'?brl(m.valor_cobrado):'-'}</td></tr>`}).join('');
+}
+function renderDB(){
+ const nomes={movimentacoes:'movimentacoes',vagas:'vagas',veiculos:'veiculos',clientes:'clientes',tarifas:'tabela_precos'};
+ $('db-tabs').innerHTML=Object.entries(nomes).map(([k,n])=>`<button data-db="${k}" class="px-3 py-1.5 rounded-lg font-mono text-xs font-semibold ${S.db===k?'bg-indigo-600 text-white':'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${n} (${DB[k].length})</button>`).join('');
+ $('db-json').textContent=JSON.stringify(DB[S.db],null,2);
+}
+function renderAll(){renderNav();renderKpis();renderMapa();renderEntradaForm($('e-vaga').value);renderClientes();renderTarifas();renderRelatorio();renderDB();renderModal()}
+
+// ================= CHECKOUT =================
+function dadosCheckout(){
+ if(!S.co)return null;const vaga=vagaOf(S.co.id);if(!vaga||vaga.status!=='Ocupada')return null;
+ const mov=movAberta(vaga.id_vaga);if(!mov)return null;const ve=veicOf(mov.id_veiculo),cl=cliOf(ve.id_cliente);
+ const saida=new Date(Date.now()+S.co.h*3600000).toISOString();
+ return{vaga,mov,ve,cl,saida,calc:calcular(mov.data_hora_entrada,saida,ve,cl,DB.tarifas)};
+}
+function renderModal(){
+ const d=dadosCheckout();if(!d){$('modal').innerHTML='';return}
+ const{vaga,mov,ve,cl,calc}=d;
+ $('modal').innerHTML=`<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"><div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden max-h-[95vh] overflow-y-auto">
+ <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between"><div><h3 class="font-bold">⬆️ Checkout &amp; Liberação de Vaga</h3><p class="text-xs text-slate-400">Ticket ${mov.ticket_codigo} • Vaga ${vaga.codigo_vaga}</p></div><button data-co="fechar" class="p-1.5 text-slate-400 hover:text-white">✕</button></div>
+ <div class="p-6 space-y-5">
+  <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex items-center justify-between"><div><span class="px-2.5 py-1 bg-slate-900 text-white font-mono font-bold text-sm rounded-md tracking-wider">${esc(ve.placa)}</span><p class="font-bold mt-1.5">${esc(ve.marca_modelo)}</p><p class="text-xs text-slate-500">${esc(ve.cor)} • ${ve.tipo} • Porte ${ve.porte}</p></div>
+   <div class="text-right">${cl?`<div class="bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl text-left"><p class="text-xs font-bold text-indigo-900">${esc(cl.nome)}</p><p class="text-[11px] font-semibold text-indigo-600">Plano ${cl.plano} (${cl.status_contrato})</p></div>`:'<span class="px-3 py-1 bg-slate-200 text-slate-700 text-xs font-semibold rounded-full">Cliente Avulso</span>'}</div></div>
+  <div class="grid grid-cols-2 gap-3 text-sm"><div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80"><p class="text-xs text-slate-500">Entrada Registrada</p><p class="font-semibold mt-0.5">${hh(mov.data_hora_entrada)}</p></div>
+   <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80"><p class="text-xs text-slate-500">Tempo de Permanência</p><p class="font-bold text-indigo-600 mt-0.5">${calc.tempo}</p></div></div>
+  <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 flex items-center justify-between"><div><p class="text-xs font-bold text-amber-900">Simular tempo adicional (Teste)</p><p class="text-[11px] text-amber-700">Avance horas para testar frações e teto da diária</p></div>
+   <div class="flex items-center gap-1.5"><button data-co="h1" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">+1h</button><button data-co="h5" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">+5h</button>${S.co.h>0?'<button data-co="h0" class="px-2 py-1 bg-white border border-amber-300 text-amber-800 text-xs font-semibold rounded-lg">Zerar</button>':''}</div></div>
+  <div class="p-4 rounded-xl bg-slate-900 text-white"><div class="flex items-center justify-between"><div><p class="text-xs text-slate-400 uppercase tracking-wider">Valor a Cobrar</p><p class="text-3xl font-extrabold text-emerald-400 mt-0.5">${brl(calc.valor)}</p></div>
+   <span class="px-3 py-1 bg-slate-800 border border-slate-700 rounded-lg text-xs font-semibold text-indigo-300">${esc(calc.regra)}</span></div><p class="text-xs text-slate-300 mt-2 pt-2 border-t border-slate-800">${esc(calc.det)}</p></div>
+  ${calc.isento?'':`<div><label class="block text-xs font-semibold text-slate-700 uppercase mb-2">Forma de Pagamento</label><div class="grid grid-cols-3 gap-2">${[['PIX','📱 PIX'],['Cartao_Credito','💳 Cartão'],['Dinheiro','💵 Dinheiro']].map(([id,l])=>`<button data-pg="${id}" class="py-2.5 px-3 rounded-xl border text-xs font-bold ${S.co.pg===id?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">${l}</button>`).join('')}</div></div>`}
+  <div class="flex items-center gap-3 pt-2"><button data-co="fechar" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">Cancelar</button><button data-co="ok" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm">✅ Confirmar Saída</button></div>
+ </div></div></div>`;
+}
+function confirmarSaida(){
+ const d=dadosCheckout();if(!d)return;const{vaga,mov,ve,calc,saida}=d;
+ Object.assign(mov,{data_hora_saida:saida,valor_cobrado:calc.valor,forma_pagamento:calc.isento?'Isento_Plano_ou_Tolerancia':S.co.pg,status:'Encerrada'});
+ vaga.status='Livre';save();
+ toast(`Saída confirmada para ${ve.placa}! Vaga ${vaga.codigo_vaga} liberada. Total: R$ ${calc.valor.toFixed(2)}`);
+ S.co=null;renderAll();
+}
+
+// ================= EVENTOS =================
+document.addEventListener('click',e=>{
+ const g=s=>e.target.closest(s);let b;
+ if(b=g('[data-tab]')){S.tab=b.dataset.tab;renderNav();return}
+ if(g('#btn-reset')){if(!confirm('Restaurar o banco de dados para os dados iniciais?'))return;const s=SEED();KEYS.forEach(k=>DB[k]=s[k]);save();S.co=null;renderAll();toast('Banco de dados restaurado com os dados iniciais de demonstração!','info');return}
+ if(b=g('[data-filtro]')){S.filtro=b.dataset.filtro;renderMapa();return}
+ if(b=g('[data-tv]')){setTipoVaga(b.dataset.tv);return}
+ if(b=g('[data-vaga]')){const v=vagaOf(+b.dataset.vaga);
+  if(v.status==='Livre'){$('e-tipo').value=v.tipo_vaga==='Moto'?'Moto':($('e-tipo').value==='Moto'?'Carro':$('e-tipo').value);setTipoVaga(v.tipo_vaga,v.id_vaga);toast(`Vaga ${v.codigo_vaga} selecionada no formulário de entrada.`,'info')}
+  else{S.co={id:v.id_vaga,h:0,pg:'PIX'};renderModal()}return}
+ if(b=g('[data-co]')){const a=b.dataset.co;if(a==='fechar')S.co=null;else if(a==='ok'){confirmarSaida();return}else S.co.h=a==='h0'?0:S.co.h+(a==='h1'?1:5);renderModal();return}
+ if(b=g('[data-pg]')){S.co.pg=b.dataset.pg;renderModal();return}
+ if(b=g('[data-toggle]')){const c=cliOf(+b.dataset.toggle);c.status_contrato=c.status_contrato==='Ativo'?'Inadimplente':'Ativo';save();renderAll();toast('Status do contrato atualizado!');return}
+ if(b=g('[data-acao]')){const card=b.closest('[data-tar]'),id=+card.dataset.tar;
+  if(b.dataset.acao==='editar'){S.editTar=id;renderTarifas()}
+  else{const t=DB.tarifas.find(x=>x.id_preco===id);card.querySelectorAll('input[data-k]').forEach(i=>t[i.dataset.k]=Number(i.value)||0);S.editTar=null;save();renderAll();toast(`Tarifário de ${t.tipo_veiculo} atualizado!`)}return}
+ if(b=g('[data-db]')){S.db=b.dataset.db;renderDB();return}
+ if(g('#btn-csv'))exportarCSV();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.co){S.co=null;renderModal()}});
+
+$('e-tipo').addEventListener('change',e=>setTipoVaga(e.target.value==='Moto'?'Moto':'Normal'));
+$('e-placa').addEventListener('input',e=>{
+ const p=placa(e.target.value);e.target.value=p;const v=DB.veiculos.find(x=>x.placa===p);
+ if(v&&p.length===7){$('e-modelo').value=v.marca_modelo;$('e-cor').value=v.cor;$('e-ano').value=v.ano;$('e-porte').value=v.porte;$('e-tipo').value=v.tipo;setTipoVaga(v.tipo==='Moto'?'Moto':'Normal')}
+ renderAlerta();
+});
+$('c-placa').addEventListener('input',e=>e.target.value=placa(e.target.value));
+$('busca').addEventListener('input',renderClientes);
+
+$('f-entrada').addEventListener('submit',e=>{
+ e.preventDefault();const p=$('e-placa').value;
+ if(p.length<7)return toast('Informe uma placa válida com 7 caracteres (Ex: ABC1D23).','error');
+ const ja=DB.veiculos.find(v=>v.placa===p);
+ if(ja){const ab=DB.movimentacoes.find(m=>m.id_veiculo===ja.id_veiculo&&m.status==='Aberta');
+  if(ab)return toast(`Bloqueado: A placa ${p} já está estacionada na vaga ${vagaOf(ab.id_vaga)?.codigo_vaga}!`,'error')}
+ let alvo=DB.vagas.find(v=>String(v.id_vaga)===$('e-vaga').value&&v.status==='Livre')||DB.vagas.find(v=>v.status==='Livre'&&v.tipo_vaga===S.tipoVaga);
+ if(!alvo)return toast(`Lotação esgotada para vagas do tipo ${S.tipoVaga}!`,'error');
+ const f={modelo:$('e-modelo').value,cor:$('e-cor').value,ano:Number($('e-ano').value),porte:$('e-porte').value,tipo:$('e-tipo').value};
+ let idv;
+ if(ja){idv=ja.id_veiculo;Object.assign(ja,{marca_modelo:f.modelo||ja.marca_modelo,cor:f.cor||ja.cor,ano:f.ano||ja.ano,porte:f.porte,tipo:f.tipo})}
+ else{idv=nextId(DB.veiculos,'id_veiculo');DB.veiculos.push({id_veiculo:idv,id_cliente:null,placa:p,marca_modelo:f.modelo||'Veículo Não Especificado',cor:f.cor||'Não informada',ano:f.ano||2024,porte:f.porte,tipo:f.tipo})}
+ const mid=nextId(DB.movimentacoes,'id_movimentacao');
+ DB.movimentacoes.unshift({id_movimentacao:mid,ticket_codigo:'TK-2026-'+String(mid).padStart(4,'0'),id_veiculo:idv,id_vaga:alvo.id_vaga,data_hora_entrada:new Date().toISOString(),data_hora_saida:null,valor_cobrado:0,forma_pagamento:null,status:'Aberta'});
+ alvo.status='Ocupada';save();toast(`Entrada registrada! Placa ${p} alocada na vaga ${alvo.codigo_vaga}.`);
+ e.target.reset();$('e-ano').value=new Date().getFullYear();$('e-alerta').innerHTML='';S.tipoVaga='Normal';renderAll();
+});
+
+$('f-cliente').addEventListener('submit',e=>{
+ e.preventDefault();const p=$('c-placa').value;
+ if(!$('c-nome').value||!$('c-cpf').value||p.length<7)return toast('Preencha Nome, CPF e uma Placa válida (7 caracteres).','error');
+ const id=nextId(DB.clientes,'id_cliente'),plano=$('c-plano').value;
+ DB.clientes.unshift({id_cliente:id,nome:$('c-nome').value,cpf:$('c-cpf').value,telefone:$('c-tel').value||'(41) 99999-0000',plano,status_contrato:$('c-status').value,data_cadastro:new Date().toISOString().split('T')[0]});
+ const ex=DB.veiculos.find(v=>v.placa===p),dados={marca_modelo:$('c-modelo').value,cor:$('c-cor').value,ano:Number($('c-ano').value),porte:$('c-porte').value,tipo:$('c-tipo').value};
+ if(ex)Object.assign(ex,{id_cliente:id,marca_modelo:dados.marca_modelo||ex.marca_modelo,cor:dados.cor||ex.cor,ano:dados.ano||ex.ano,porte:dados.porte,tipo:dados.tipo});
+ else DB.veiculos.push({id_veiculo:nextId(DB.veiculos,'id_veiculo'),id_cliente:id,placa:p,marca_modelo:dados.marca_modelo||'Modelo não informado',cor:dados.cor||'Preto',ano:dados.ano||2024,porte:dados.porte,tipo:dados.tipo});
+ save();toast(`Cliente ${$('c-nome').value} (${plano}) cadastrado com sucesso!`);e.target.reset();$('c-ano').value=new Date().getFullYear();renderAll();
+});
+
+function exportarCSV(){
+ const rows=DB.movimentacoes.map(m=>{const v=veicOf(m.id_veiculo),vg=vagaOf(m.id_vaga);
+  return[m.ticket_codigo,v?.placa||'',`"${v?.marca_modelo||''}"`,vg?.codigo_vaga||'',new Date(m.data_hora_entrada).toLocaleString('pt-BR'),m.data_hora_saida?new Date(m.data_hora_saida).toLocaleString('pt-BR'):'No Patio',m.status,m.forma_pagamento||'-',Number(m.valor_cobrado||0).toFixed(2).replace('.',',')].join(';')});
+ const csv='\ufeff'+['Ticket;Placa;Veiculo;Vaga;Entrada;Saida;Status;Pagamento;Valor (R$)',...rows].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ a.download=`relatorio_estacionamento_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();toast('Relatório CSV exportado com sucesso!');
+}
+
+// ================= INIT =================
+load();$('e-ano').value=$('c-ano').value=new Date().getFullYear();renderAll();
+</script>
+</body>
+</html>
